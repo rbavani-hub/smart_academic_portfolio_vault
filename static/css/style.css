@@ -1,0 +1,64 @@
+/* Smart Academic Portfolio Vault - custom styles (loaded via url_for('static', ...)) */
+:root {
+  --ink: #16243d;
+  --ink-soft: #2c3e5f;
+  --teal: #0e7c7b;
+  --brass: #c8912f;
+  --paper: #f3f6fa;
+  --bs-body-font-family: "IBM Plex Sans", system-ui, sans-serif;
+}
+[data-bs-theme="dark"] { --paper: #11161f; }
+body { background: var(--paper); }
+h1, h2, h3, h4, .navbar-brand, .display-title { font-family: "Source Serif 4", Georgia, serif; letter-spacing: -.01em; }
+
+.navbar-vault { background: var(--ink); }
+.navbar-vault .nav-link { color: #c9d4e8; }
+.navbar-vault .nav-link:hover, .navbar-vault .nav-link.active { color: #fff; }
+.brand-mark { color: var(--brass); }
+
+.btn-teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn-teal:hover { background: #0a6362; border-color: #0a6362; color: #fff; }
+.btn-brass { background: var(--brass); border-color: var(--brass); color: #1b1303; }
+.btn-brass:hover { background: #b07f26; color: #1b1303; }
+
+/* Landing hero: the vault itself, a dark shelf of verified records */
+.hero { background: linear-gradient(135deg, var(--ink) 0%, var(--ink-soft) 100%); color: #fff; padding: 5rem 0 4.5rem; }
+.hero h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.05; }
+.hero .tagline { font-size: 1.25rem; color: #cbd6ea; max-width: 34rem; }
+.hero-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18); border-radius: .75rem; }
+.hero-card .row-item { border-bottom: 1px solid rgba(255,255,255,.12); padding: .7rem 1rem; display: flex; justify-content: space-between; }
+.hero-card .row-item:last-child { border: 0; }
+
+.stat-card { border-left: 4px solid var(--teal); }
+.stat-card .num { font-family: "Source Serif 4", serif; font-size: 2rem; line-height: 1; }
+.card { border-radius: .6rem; }
+.progress { height: 1.1rem; }
+.progress-bar { background: var(--teal); transition: width .9s ease; }
+
+.skill-chip, .tag-chip { display: inline-flex; align-items: center; gap: .35rem; background: #e3eef0; color: #0b4f4f;
+  border-radius: 2rem; padding: .25rem .75rem; font-size: .85rem; margin: .15rem; }
+[data-bs-theme="dark"] .skill-chip, [data-bs-theme="dark"] .tag-chip { background: #1d3a3a; color: #bfe6e4; }
+.tag-chip button { border: 0; background: transparent; color: inherit; padding: 0; line-height: 1; font-size: 1rem; }
+
+.project-img { height: 150px; object-fit: cover; background: linear-gradient(135deg, var(--ink-soft), var(--teal)); }
+.cert-code { font-family: ui-monospace, Menlo, monospace; font-size: .85rem; }
+.verify-box { border: 2px dashed var(--teal); border-radius: .75rem; }
+.avatar { width: 96px; height: 96px; object-fit: cover; border-radius: 50%; background: var(--ink-soft); color: #fff;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 2.2rem; }
+.section-toggle { cursor: pointer; }
+footer { background: var(--ink); color: #b6c3dc; }
+.hidden-section { display: none; }
+@media (max-width: 576px) { .hero { padding: 3rem 0; } }
+@media (prefers-reduced-motion: reduce) { .progress-bar { transition: none; } }
+
+/* Portfolio print / PDF-from-browser friendliness */
+@media print {
+  .navbar, footer, .no-print, .alert { display: none !important; }
+  body { background: #fff !important; }
+  .hero { background: #fff !important; color: #000 !important; padding: 1rem 0 !important; border-bottom: 2px solid #000; }
+  .hero .text-white-50 { color: #333 !important; }
+  .card, .list-group-item { break-inside: avoid; }
+  a[href]:after { content: ""; }
+}
+.swatch { width: 2rem; height: 2rem; border-radius: 50%; display: inline-block; border: 2px solid transparent; }
+.btn-check:checked + .swatch { border-color: var(--bs-body-color); box-shadow: 0 0 0 2px var(--bs-body-bg) inset; }

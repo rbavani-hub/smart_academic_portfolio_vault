@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Portfolio Vault{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Welcome, {{ user.name }}</h1>
+    {% if user.get('demo') %}<span class="badge bg-warning text-dark">Demo data</span>{% endif %}
+  </div>
+
+  <div class="card mb-4"><div class="card-body">
+    <div class="d-flex justify-content-between"><h2 class="h5">Portfolio Readiness</h2><strong id="scoreLabel">{{ score }}%</strong></div>
+    <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ score }}">
+      <div class="progress-bar" id="scoreBar" data-score="{{ score }}" style="width:0%">{{ score }}%</div></div>
+    {% if recs %}
+    <button class="btn btn-link px-0 mt-2" type="button" data-toggle-section="#recs">Show / hide recommendations</button>
+    <ul id="recs" class="mb-0">{% for r in recs %}<li>{{ r }}</li>{% endfor %}</ul>
+    {% else %}<p class="mb-0 mt-2 text-success">Your portfolio is complete. Nice work.</p>{% endif %}
+  </div></div>
+
+  <div class="row g-3 mb-4">
+    {% for label, key in [('Documents','documents'),('Projects','projects'),('Achievements','achievements'),('Publications','publications'),('Skills','skills')] %}
+    <div class="col-6 col-md"><div class="card stat-card"><div class="card-body py-3">
+      <div class="num">{{ counts[key] }}</div><div class="text-muted small">{{ label }}</div></div></div></div>
+    {% endfor %}
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body py-3"><div class="num">{{ user.get('portfolio_views', 0) }}</div><div class="text-muted small">Portfolio views</div></div></div></div>
+    <div class="col-6 col-md-3"><div class="card stat-card"><div class="card-body py-3"><div class="num">{{ user.get('pdf_downloads', 0) }}</div><div class="text-muted small">PDF downloads</div></div></div></div>
+    <div class="col-12 col-md-6"><div class="card stat-card"><div class="card-body py-3 d-flex justify-content-between align-items-center">
+      <div><div class="fw-semibold">Portfolio is {{ 'public' if user.portfolio_public else 'private' }}</div><div class="text-muted small">Design it and export a PDF</div></div>
+      <a class="btn btn-sm btn-teal" href="{{ url_for('portfolio_builder') }}">Open builder</a></div></div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card"><div class="card-header d-flex justify-content-between"><strong>Recent documents</strong>
+        <a href="{{ url_for('documents') }}" class="small">View all</a></div>
+        <div class="table-responsive"><table class="table mb-0 align-middle">
+          <thead><tr><th>Title</th><th>Category</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for d in recent %}<tr><td>{{ d.title }}<div class="text-muted small">{{ d.organization }}</div></td><td>{{ d.category }}</td><td>{{ status_badge(d.status) }}</td></tr>
+          {% else %}<tr><td colspan="3" class="text-center text-muted py-4">No documents yet. <a href="{{ url_for('add_document') }}">Upload your first certificate</a>.</td></tr>{% endfor %}
+          </tbody></table></div></div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card"><div class="card-header"><strong>Quick actions</strong></div>
+        <div class="card-body d-grid gap-2">
+          <a class="btn btn-teal" href="{{ url_for('add_document') }}">Upload Document</a>
+          <a class="btn btn-outline-secondary" href="{{ url_for('add_project') }}">Add Project</a>
+          <a class="btn btn-outline-secondary" href="{{ url_for('achievements') }}">Add Achievement</a>
+          <form method="post" action="{{ url_for('generate_portfolio') }}" class="d-grid">{{ csrf_field() }}
+            <button class="btn btn-brass">Generate Portfolio</button></form>
+          <a class="btn btn-outline-secondary" href="{{ url_for('portfolio_pdf', username=user.username) }}">&#11015; Download Portfolio PDF</a>
+        </div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}

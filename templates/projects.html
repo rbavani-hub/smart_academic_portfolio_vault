@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Projects - Portfolio Vault{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Projects</h1><a class="btn btn-teal" href="{{ url_for('add_project') }}">Add project</a></div>
+  {% if not projects %}<div class="alert alert-info">No projects yet. <a href="{{ url_for('add_project') }}">Add your first one</a>.</div>{% endif %}
+  <div class="row g-3">
+  {% for p in projects %}
+    <div class="col-md-6 col-lg-4"><div class="card h-100">
+      {% if p.image_url %}<img class="card-img-top project-img" src="{{ p.image_url }}" alt="{{ p.name }}">{% else %}<div class="card-img-top project-img"></div>{% endif %}
+      <div class="card-body">
+        <h2 class="h5">{{ p.name }}</h2>
+        <p class="small text-muted mb-2">{{ p.start_date }}{% if p.end_date %} to {{ p.end_date }}{% endif %}{% if not p.is_public %} &middot; private{% endif %}</p>
+        <p>{{ p.description }}</p>
+        {% for t in p.technologies %}<span class="skill-chip">{{ t }}</span>{% endfor %}
+      </div>
+      <div class="card-footer d-flex flex-wrap gap-2">
+        {% if p.github_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ p.github_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+        {% if p.demo_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ p.demo_url }}" target="_blank" rel="noopener">Demo</a>{% endif %}
+        <a class="btn btn-sm btn-outline-primary ms-auto" href="{{ url_for('edit_project', id=p._id) }}">Edit</a>
+        <form method="post" action="{{ url_for('delete_project', id=p._id) }}" data-confirm="Delete project '{{ p.name }}'?">{{ csrf_field() }}
+          <button class="btn btn-sm btn-outline-danger">Delete</button></form>
+      </div></div></div>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}

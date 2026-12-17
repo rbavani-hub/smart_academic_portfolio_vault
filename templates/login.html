@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Login - Portfolio Vault{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:460px">
+  <h1 class="h3 mb-3">Log in</h1>
+  <form method="post" class="card card-body mb-3">
+    {{ csrf_field() }}
+    <div class="mb-3"><label class="form-label" for="identifier">Email or username</label>
+      <input class="form-control" id="identifier" name="identifier" required autofocus></div>
+    <div class="mb-3"><label class="form-label" for="password">Password</label>
+      <div class="input-group"><input class="form-control" type="password" id="password" name="password" required>
+        <button class="btn btn-outline-secondary" type="button" data-toggle-password="#password">Show</button></div></div>
+    <button class="btn btn-teal">Log in</button>
+  </form>
+  <p>New here? <a href="{{ url_for('register') }}">Create an account</a>.</p>
+  {% if config.ALLOW_DEMO_SEED %}
+  <div class="card card-body border-warning">
+    <p class="small mb-2"><strong>Demo option (sample data):</strong> loads a demo student with 3 certificates, 2 projects, 2 achievements, 1 publication and 6 skills. Demo login: <code>demo@student.com</code> / <code>Demo@123</code></p>
+    <form method="post" action="{{ url_for('seed_demo_route') }}">{{ csrf_field() }}
+      <button class="btn btn-outline-secondary btn-sm">Load demo account</button></form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Settings - Portfolio Vault{% endblock %}
+{% block content %}
+<div class="container py-3" style="max-width:820px">
+  <h1 class="h3 mb-3">Settings</h1>
+
+  <div class="card mb-3"><div class="card-header"><strong>Preferences (cookies)</strong></div><div class="card-body">
+    <form method="post" action="{{ url_for('save_preferences') }}" class="row g-3">{{ csrf_field() }}
+      <div class="col-md-4"><label class="form-label" for="theme">Theme</label>
+        <select class="form-select" id="theme" name="theme"><option value="light" {{ 'selected' if theme == 'light' }}>Light</option><option value="dark" {{ 'selected' if theme == 'dark' }}>Dark</option></select></div>
+      <div class="col-md-4"><label class="form-label" for="view">Documents view</label>
+        <select class="form-select" id="view" name="view"><option value="table" {{ 'selected' if cookies.get('view','table') == 'table' }}>Table</option><option value="cards" {{ 'selected' if cookies.get('view') == 'cards' }}>Cards</option></select></div>
+      <div class="col-md-4 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" id="remember" name="remember" checked>
+        <label class="form-check-label" for="remember">Remember my preference (30 days)</label></div></div>
+      <div class="col-12"><button class="btn btn-teal">Save preferences</button></div>
+    </form>
+    <hr>
+    <p class="small mb-2">Cookies set in this browser: <code>theme={{ cookies.get('theme','-') }}</code>, <code>view={{ cookies.get('view','-') }}</code>, <code>last_category={{ cookies.get('last_category','-') }}</code>. No passwords or personal data are stored in cookies.</p>
+    <form method="post" action="{{ url_for('clear_preferences') }}">{{ csrf_field() }}<button class="btn btn-outline-danger btn-sm">Clear preference cookies</button></form>
+  </div></div>
+
+  <div class="card mb-3"><div class="card-header"><strong>Public portfolio</strong></div><div class="card-body">
+    <form method="post" action="{{ url_for('set_visibility') }}" class="mb-3">{{ csrf_field() }}
+      <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="portfolio_public" name="portfolio_public" {{ 'checked' if user.portfolio_public }}>
+        <label class="form-check-label" for="portfolio_public">Make my portfolio public</label></div>
+      <button class="btn btn-teal btn-sm">Save visibility</button>
+      <a class="btn btn-link btn-sm" href="{{ url_for('portfolio', username=user.username) }}">Open my portfolio</a></form>
+    <form method="post" action="{{ url_for('share_portfolio') }}" class="row g-2">{{ csrf_field() }}
+      <div class="col-md-8"><input class="form-control" type="email" name="recipient" placeholder="Email a recruiter or professor" required></div>
+      <div class="col-md-4 d-grid"><button class="btn btn-outline-secondary">Share by email</button></div></form>
+  </div></div>
+
+  <div class="card"><div class="card-header"><strong>Change password</strong></div><div class="card-body">
+    <form method="post" action="{{ url_for('change_password') }}" class="row g-2">{{ csrf_field() }}
+      <div class="col-md-5"><input class="form-control" type="password" name="old_password" placeholder="Current password" required></div>
+      <div class="col-md-5"><input class="form-control" type="password" name="new_password" placeholder="New password" minlength="8" required></div>
+      <div class="col-md-2 d-grid"><button class="btn btn-teal">Update</button></div></form>
+  </div></div>
+</div>
+{% endblock %}

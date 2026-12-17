@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Create account - Portfolio Vault{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:520px">
+  <h1 class="h3 mb-3">Create your portfolio</h1>
+  <form method="post" class="card card-body" data-match-passwords>
+    {{ csrf_field() }}
+    <div class="mb-3"><label class="form-label" for="name">Full name</label>
+      <input class="form-control" id="name" name="name" value="{{ form.get('name','') }}" required></div>
+    <div class="mb-3"><label class="form-label" for="email">Email</label>
+      <input class="form-control" type="email" id="email" name="email" value="{{ form.get('email','') }}" required></div>
+    <div class="mb-3"><label class="form-label" for="username">Username <span class="text-muted small">(your public link: /portfolio/username)</span></label>
+      <input class="form-control" id="username" name="username" pattern="[a-z0-9_]{3,30}" value="{{ form.get('username','') }}" required></div>
+    <div class="mb-3"><label class="form-label" for="password">Password</label>
+      <div class="input-group"><input class="form-control" type="password" id="password" name="password" minlength="8" required>
+        <button class="btn btn-outline-secondary" type="button" data-toggle-password="#password">Show</button></div>
+      <div class="form-text">At least 8 characters, with a letter and a digit.</div></div>
+    <div class="mb-3"><label class="form-label" for="confirm">Confirm password</label>
+      <input class="form-control" type="password" id="confirm" name="confirm" required></div>
+    <button class="btn btn-teal">Create account</button>
+  </form>
+  <p class="mt-3">Already registered? <a href="{{ url_for('login') }}">Log in</a>.</p>
+</div>
+{% endblock %}

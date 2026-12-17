@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Publications - Portfolio Vault{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Publications</h1>
+    <button class="btn btn-teal" data-bs-toggle="modal" data-bs-target="#pubModal" data-add-modal="#pubModal"
+            data-action="{{ url_for('add_publication') }}" data-title="Add publication">Add publication</button></div>
+  {% if not items %}<div class="alert alert-info">No publications yet. Add research papers, journals or technical articles.</div>{% endif %}
+  <div class="list-group">
+  {% for p in items %}
+    <div class="list-group-item"><div class="d-flex flex-wrap justify-content-between gap-2">
+      <div><span class="badge text-bg-secondary">{{ p.type }}</span>{% if not p.is_public %} <span class="badge text-bg-light border">private</span>{% endif %}
+        <h2 class="h5 mt-1 mb-0">{{ p.title }}</h2>
+        <div class="text-muted small">{{ p.authors }} &middot; {{ p.venue }} &middot; {{ p.date }}</div>
+        {% if p.description %}<p class="mb-0 mt-1">{{ p.description }}</p>{% endif %}</div>
+      <div class="d-flex gap-2 align-items-start">
+        {% if p.link %}<a class="btn btn-sm btn-outline-secondary" href="{{ p.link }}" target="_blank" rel="noopener">DOI / link</a>{% endif %}
+        {% if p.pdf_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ p.pdf_url }}" target="_blank" rel="noopener">PDF</a>{% endif %}
+        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#pubModal" data-edit-modal="#pubModal"
+          data-action="{{ url_for('edit_publication', id=p._id) }}" data-title="Edit publication"
+          data-values='{{ {"title": p.title, "authors": p.authors, "type": p.type, "venue": p.venue, "date": p.date, "link": p.link, "description": p.description, "is_public": p.is_public}|tojson }}'>Edit</button>
+        <form method="post" action="{{ url_for('delete_publication', id=p._id) }}" data-confirm="Delete this publication?">{{ csrf_field() }}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+      </div></div></div>
+  {% endfor %}
+  </div>
+</div>
+
+<div class="modal fade" id="pubModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-lg"><div class="modal-content">
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('add_publication') }}">{{ csrf_field() }}
+  <div class="modal-header"><h2 class="modal-title h5">Add publication</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body"><div class="row g-3">
+    <div class="col-12"><label class="form-label">Title</label><input class="form-control" name="title" required></div>
+    <div class="col-md-8"><label class="form-label">Authors</label><input class="form-control" name="authors" required></div>
+    <div class="col-md-4"><label class="form-label">Type</label><select class="form-select" name="type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></div>
+    <div class="col-md-8"><label class="form-label">Journal / conference</label><input class="form-control" name="venue"></div>
+    <div class="col-md-4"><label class="form-label">Date</label><input class="form-control" type="date" name="date" required></div>
+    <div class="col-12"><label class="form-label">DOI / link</label><input class="form-control" type="url" name="link" placeholder="https://doi.org/..."></div>
+    <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="3" maxlength="400"></textarea></div>
+    <div class="col-md-8"><label class="form-label">PDF (optional)</label><input class="form-control" type="file" name="pdf" accept=".pdf"><div class="form-text file-name">No file chosen</div></div>
+    <div class="col-md-4 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" name="is_public" id="pub_public"><label class="form-check-label" for="pub_public">Public</label></div></div>
+  </div></div>
+  <div class="modal-footer"><button type="button" class="btn btn-link" data-bs-dismiss="modal">Cancel</button><button class="btn btn-teal">Save</button></div>
+  </form></div></div></div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Documents - Portfolio Vault{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Documents</h1>
+    <a class="btn btn-teal" href="{{ url_for('add_document') }}">Upload document</a>
+  </div>
+
+  <form method="get" class="card card-body mb-3">
+    <div class="row g-2">
+      <div class="col-md-3"><input class="form-control" name="search" placeholder="Search title, issuer, description" value="{{ args.get('search','') }}"></div>
+      <div class="col-md-2"><select class="form-select" name="category"><option value="">All categories</option>
+        {% for c in CATEGORIES %}<option {{ 'selected' if args.get('category') == c }}>{{ c }}</option>{% endfor %}</select></div>
+      <div class="col-md-2"><select class="form-select" name="year"><option value="">Any year</option>
+        {% for y in years %}<option {{ 'selected' if args.get('year') == y }}>{{ y }}</option>{% endfor %}</select></div>
+      <div class="col-md-2"><select class="form-select" name="organization"><option value="">Any issuer</option>
+        {% for o in orgs %}<option {{ 'selected' if args.get('organization') == o }}>{{ o }}</option>{% endfor %}</select></div>
+      <div class="col-md-2"><select class="form-select" name="skill"><option value="">Any skill</option>
+        {% for s in skills %}<option {{ 'selected' if args.get('skill') == s }}>{{ s }}</option>{% endfor %}</select></div>
+      <div class="col-md-1 d-grid"><button class="btn btn-teal">Go</button></div>
+    </div>
+    <div class="d-flex flex-wrap gap-3 align-items-center mt-2">
+      <a href="{{ url_for('documents') }}" class="small">Reset filters</a>
+      <input class="form-control form-control-sm w-auto" data-live-filter=".doc-item" placeholder="Quick filter this page...">
+      {% if request.cookies.get('last_category') %}<span class="small text-muted">Last category (cookie): {{ request.cookies.get('last_category') }}</span>{% endif %}
+    </div>
+  </form>
+
+  {% if not docs %}
+    <div class="alert alert-info">No documents match. <a href="{{ url_for('add_document') }}">Upload one</a> or reset the filters.</div>
+  {% elif view == 'cards' %}
+    <div class="row g-3">
+    {% for d in docs %}
+      <div class="col-md-6 col-lg-4 doc-item"><div class="card h-100"><div class="card-body">
+        <div class="d-flex justify-content-between"><span class="badge text-bg-secondary">{{ d.category }}</span>{{ status_badge(d.status) }}</div>
+        <h2 class="h5 mt-2">{{ d.title }}</h2><div class="text-muted small">{{ d.organization }} &middot; {{ d.issue_date }}</div>
+        <div class="mt-2">{% for s in d.skills %}<span class="skill-chip">{{ s }}</span>{% endfor %}</div>
+        <div class="cert-code mt-2">{{ d.code }}</div>
+      </div><div class="card-footer d-flex gap-2 flex-wrap">
+        {% include "_doc_actions.html" %}</div></div></div>
+    {% endfor %}</div>
+  {% else %}
+    <div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+      <thead><tr><th>Title</th><th>Category</th><th>Issued</th><th>Code</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for d in docs %}
+        <tr class="doc-item">
+          <td>{{ d.title }}<div class="text-muted small">{{ d.organization }}{% if not d.is_public %} &middot; private{% endif %}</div>
+              {% for s in d.skills %}<span class="skill-chip">{{ s }}</span>{% endfor %}</td>
+          <td>{{ d.category }}</td><td>{{ d.issue_date }}</td><td class="cert-code">{{ d.code }}</td><td>{{ status_badge(d.status) }}</td>
+          <td class="text-end text-nowrap">{% include "_doc_actions.html" %}</td>
+        </tr>
+      {% endfor %}
+      </tbody></table></div></div>
+  {% endif %}
+</div>
+
+<div class="modal fade" id="qrModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-sm modal-dialog-centered"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title h6">Verification QR</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body text-center"><img id="qrImage" alt="QR code" class="img-fluid mb-2" width="220" height="220">
+    <div class="cert-code" id="qrCode"></div><a id="qrLink" class="small text-break" target="_blank" rel="noopener"></a></div>
+</div></div></div>
+{% endblock %}

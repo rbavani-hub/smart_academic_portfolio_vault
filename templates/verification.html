@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Verify certificate - Portfolio Vault{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:640px">
+  <h1 class="h3 mb-3">Certificate verification</h1>
+  {% if not found %}
+    <div class="alert alert-danger">No certificate matches the code <code>{{ code }}</code>. Check the code and try again.</div>
+  {% else %}
+    <div class="verify-box p-4">
+      <div class="d-flex justify-content-between align-items-start">
+        <div><div class="text-muted small">Verification status</div><div class="h4">{{ status_badge(v.status) }}</div></div>
+        <img src="{{ qr_url }}" alt="QR code for {{ code }}" width="110" height="110">
+      </div>
+      <dl class="row mt-3 mb-0">
+        <dt class="col-sm-4">Certificate</dt><dd class="col-sm-8">{{ doc.title }}</dd>
+        <dt class="col-sm-4">Student</dt><dd class="col-sm-8">{{ student.name }}</dd>
+        <dt class="col-sm-4">Organization</dt><dd class="col-sm-8">{{ doc.organization }}</dd>
+        <dt class="col-sm-4">Issue date</dt><dd class="col-sm-8">{{ doc.issue_date }}</dd>
+        <dt class="col-sm-4">Category</dt><dd class="col-sm-8">{{ doc.category }}</dd>
+        <dt class="col-sm-4">Code</dt><dd class="col-sm-8 cert-code">{{ code }}</dd>
+      </dl>
+    </div>
+    <p class="small text-muted mt-3">The certificate file itself is private and is not shown on this page.</p>
+  {% endif %}
+</div>
+{% endblock %}

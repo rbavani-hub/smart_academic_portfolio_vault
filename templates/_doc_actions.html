@@ -1,0 +1,6 @@
+{% if d.file_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ d.file_url }}" target="_blank" rel="noopener">File</a>{% endif %}
+{% if d.code %}<button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#qrModal"
+  data-qr-src="{{ url_for('document_qr', id=d._id) }}" data-code="{{ d.code }}" data-url="{{ url_for('verify', code=d.code, _external=True) }}">QR</button>{% endif %}
+<a class="btn btn-sm btn-outline-primary" href="{{ url_for('edit_document', id=d._id) }}">Edit</a>
+<form method="post" action="{{ url_for('delete_document', id=d._id) }}" class="d-inline" data-confirm="Delete '{{ d.title }}'? This cannot be undone.">
+  {{ csrf_field() }}<button class="btn btn-sm btn-outline-danger">Delete</button></form>

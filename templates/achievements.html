@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Achievements - Portfolio Vault{% endblock %}
+{% block content %}
+<div class="container py-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Achievements</h1>
+    <button class="btn btn-teal" data-bs-toggle="modal" data-bs-target="#achModal" data-add-modal="#achModal"
+            data-action="{{ url_for('add_achievement') }}" data-title="Add achievement">Add achievement</button></div>
+  {% if not items %}<div class="alert alert-info">No achievements yet. Record hackathons, awards, competitions and events.</div>{% endif %}
+  <div class="row g-3">
+  {% for a in items %}
+    <div class="col-md-6"><div class="card h-100"><div class="card-body">
+      <span class="badge text-bg-secondary">{{ a.type }}</span>{% if not a.is_public %} <span class="badge text-bg-light border">private</span>{% endif %}
+      <h2 class="h5 mt-2">{{ a.title }}</h2><div class="text-muted small">{{ a.organization }} &middot; {{ a.date }}</div>
+      <p class="mt-2 mb-0">{{ a.description }}</p></div>
+      <div class="card-footer d-flex gap-2">
+        {% if a.evidence_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ a.evidence_url }}" target="_blank" rel="noopener">Evidence</a>{% endif %}
+        <button class="btn btn-sm btn-outline-primary ms-auto" data-bs-toggle="modal" data-bs-target="#achModal" data-edit-modal="#achModal"
+          data-action="{{ url_for('edit_achievement', id=a._id) }}" data-title="Edit achievement"
+          data-values='{{ {"title": a.title, "type": a.type, "organization": a.organization, "date": a.date, "description": a.description, "is_public": a.is_public}|tojson }}'>Edit</button>
+        <form method="post" action="{{ url_for('delete_achievement', id=a._id) }}" data-confirm="Delete this achievement?">{{ csrf_field() }}<button class="btn btn-sm btn-outline-danger">Delete</button></form>
+      </div></div></div>
+  {% endfor %}
+  </div>
+</div>
+
+<div class="modal fade" id="achModal" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-lg"><div class="modal-content">
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('add_achievement') }}">{{ csrf_field() }}
+  <div class="modal-header"><h2 class="modal-title h5">Add achievement</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body"><div class="row g-3">
+    <div class="col-md-8"><label class="form-label">Title</label><input class="form-control" name="title" required></div>
+    <div class="col-md-4"><label class="form-label">Type</label><select class="form-select" name="type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select></div>
+    <div class="col-md-8"><label class="form-label">Organization</label><input class="form-control" name="organization" required></div>
+    <div class="col-md-4"><label class="form-label">Date</label><input class="form-control" type="date" name="date" required></div>
+    <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="3" maxlength="400"></textarea></div>
+    <div class="col-md-8"><label class="form-label">Evidence document (optional)</label><input class="form-control" type="file" name="evidence" accept=".pdf,.png,.jpg,.jpeg"><div class="form-text file-name">No file chosen</div></div>
+    <div class="col-md-4 d-flex align-items-end"><div class="form-check"><input class="form-check-input" type="checkbox" name="is_public" id="ach_public"><label class="form-check-label" for="ach_public">Public</label></div></div>
+  </div></div>
+  <div class="modal-footer"><button type="button" class="btn btn-link" data-bs-dismiss="modal">Cancel</button><button class="btn btn-teal">Save</button></div>
+  </form></div></div></div>
+{% endblock %}

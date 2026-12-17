@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Upload document - Portfolio Vault{% endblock %}
+{% block content %}
+<div class="container py-3" style="max-width:860px">
+  <h1 class="h3 mb-3">Upload a document</h1>
+  {% set editing = false %}{% include "_document_form.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero mt-n3" style="margin-top:-1rem">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <h1 class="display-title mb-3">SMART ACADEMIC<br>PORTFOLIO VAULT</h1>
+        <p class="tagline mb-4">Your academic achievements. One secure portfolio.</p>
+        <a class="btn btn-brass btn-lg me-2" href="{{ url_for('register') }}">Create Portfolio</a>
+        <a class="btn btn-outline-light btn-lg" href="{{ url_for('login') }}">Login</a>
+      </div>
+      <div class="col-lg-5">
+        <div class="hero-card">
+          <div class="row-item"><span>Python for Everybody</span><span class="badge bg-success align-self-center">Verified</span></div>
+          <div class="row-item"><span>Flask Web Development</span><span class="badge bg-success align-self-center">Verified</span></div>
+          <div class="row-item"><span>Hackathon Certificate</span><span class="badge bg-warning text-dark align-self-center">Pending</span></div>
+          <div class="row-item"><span class="text-white-50">Portfolio readiness</span><strong>82%</strong></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  <div class="row g-4">
+    <div class="col-md-4"><h2 class="h4">Keep every record in one place</h2>
+      <p>Certificates, internship letters, projects, publications and skills no longer live in scattered folders and inboxes.</p></div>
+    <div class="col-md-4"><h2 class="h4">Prove it with a QR code</h2>
+      <p>Each certificate gets a unique code and QR. Anyone can scan it to confirm the title, issuer and status without seeing your private file.</p></div>
+    <div class="col-md-4"><h2 class="h4">Share a public portfolio</h2>
+      <p>Choose which records are public, then send one link to recruiters and professors.</p></div>
+  </div>
+</section>
+{% endblock %}

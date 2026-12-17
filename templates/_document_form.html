@@ -1,0 +1,33 @@
+{# Shared by add_document.html and edit_document.html #}
+<form method="post" enctype="multipart/form-data" class="card card-body">
+  {{ csrf_field() }}
+  <div class="row g-3">
+    <div class="col-md-8"><label class="form-label" for="title">Title</label>
+      <input class="form-control" id="title" name="title" value="{{ doc.get('title','') }}" required></div>
+    <div class="col-md-4"><label class="form-label" for="category">Category</label>
+      <select class="form-select" id="category" name="category" required>
+        {% for c in CATEGORIES %}<option {{ 'selected' if doc.get('category') == c }}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-md-6"><label class="form-label" for="organization">Organization / issuer</label>
+      <input class="form-control" id="organization" name="organization" value="{{ doc.get('organization','') }}" required></div>
+    <div class="col-md-3"><label class="form-label" for="issue_date">Issue date</label>
+      <input class="form-control" type="date" id="issue_date" name="issue_date" value="{{ doc.get('issue_date','') }}" required></div>
+    <div class="col-md-3"><label class="form-label" for="expiry_date">Expiry date <span class="text-muted small">(optional)</span></label>
+      <input class="form-control" type="date" id="expiry_date" name="expiry_date" value="{{ doc.get('expiry_date','') }}"></div>
+    <div class="col-12"><label class="form-label">Related skills</label>
+      <div class="tag-input" data-target="#skills">
+        <div class="tags d-flex flex-wrap"></div>
+        <input type="text" class="form-control" list="skill-suggestions" placeholder="Type a skill and press Enter">
+      </div>
+      <input type="hidden" id="skills" name="skills" value="{{ doc.get('skills', [])|join(',') }}">
+      <datalist id="skill-suggestions">{% for s in skill_options %}<option value="{{ s }}">{% endfor %}</datalist></div>
+    <div class="col-12"><label class="form-label" for="description">Description</label>
+      <textarea class="form-control" id="description" name="description" rows="3" maxlength="500">{{ doc.get('description','') }}</textarea></div>
+    <div class="col-md-8"><label class="form-label">Certificate / document file (PDF, PNG, JPG; max 5 MB){% if editing %} <span class="text-muted small">- leave empty to keep current file</span>{% endif %}</label>
+      <input class="form-control" type="file" name="certificate" accept=".pdf,.png,.jpg,.jpeg" {{ '' if editing else 'required' }}>
+      <div class="form-text file-name">No file chosen</div></div>
+    <div class="col-md-4 d-flex align-items-end"><div class="form-check">
+      <input class="form-check-input" type="checkbox" id="is_public" name="is_public" {{ 'checked' if doc.get('is_public') }}>
+      <label class="form-check-label" for="is_public">Show on my public portfolio</label></div></div>
+  </div>
+  <div class="mt-3"><button class="btn btn-teal">Save document</button> <a class="btn btn-link" href="{{ url_for('documents') }}">Cancel</a></div>
+</form>

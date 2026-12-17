@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ owner_user.name }} - Academic Portfolio{% endblock %}
+{% block content %}
+{% if private %}
+<div class="container py-5 text-center"><h1 class="h3">This portfolio is private</h1>
+  <p>{{ owner_user.name }} has not made their portfolio public yet.</p><a class="btn btn-teal" href="{{ url_for('index') }}">Home</a></div>
+{% else %}
+<section class="hero" style="padding:3rem 0;margin-top:-1rem"><div class="container"><div class="row align-items-center g-4">
+  <div class="col-auto">{% if owner_user.profile_image %}<img src="{{ owner_user.profile_image }}" class="avatar" alt="">{% else %}<span class="avatar">{{ owner_user.name[:1] }}</span>{% endif %}</div>
+  <div class="col">
+    <h1 class="h2 mb-1">{{ owner_user.name }}</h1>
+    <p class="mb-2 text-white-50">{{ owner_user.department }}{% if owner_user.college %} &middot; {{ owner_user.college }}{% endif %}{% if owner_user.graduation_year %} &middot; Class of {{ owner_user.graduation_year }}{% endif %}</p>
+    <div class="d-flex flex-wrap gap-2">
+      {% if owner_user.github %}<a class="btn btn-sm btn-outline-light" href="{{ owner_user.github }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+      {% if owner_user.linkedin %}<a class="btn btn-sm btn-outline-light" href="{{ owner_user.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+      {% if owner_user.resume_url %}<a class="btn btn-sm btn-brass" href="{{ owner_user.resume_url }}" target="_blank" rel="noopener">Download Resume</a>{% endif %}
+      <a class="btn btn-sm btn-outline-light" href="mailto:{{ owner_user.email }}">Contact</a>
+    </div></div></div></div></section>
+
+<div class="container py-4">
+  <div class="d-flex flex-wrap gap-2 align-items-center mb-4 no-print" id="portfolioToolbar">
+    <a class="btn btn-teal btn-sm" href="{{ url_for('portfolio_pdf', username=owner_user.username) }}">&#11015; Download PDF</a>
+    <button class="btn btn-outline-secondary btn-sm" type="button" onclick="window.print()">Print</button>
+    <button class="btn btn-outline-secondary btn-sm" type="button" id="copyLink" data-link="{{ portfolio_url }}">Copy link</button>
+    <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#portfolioQr">QR code</button>
+    <a class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener" href="https://www.linkedin.com/sharing/share-offsite/?url={{ portfolio_url|urlencode }}">Share on LinkedIn</a>
+    <a class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener" href="https://wa.me/?text={{ (owner_user.name ~ ' - Academic Portfolio ' ~ portfolio_url)|urlencode }}">WhatsApp</a>
+    {% if owner %}<a class="btn btn-brass btn-sm ms-auto" href="{{ url_for('portfolio_builder') }}">Customise PDF</a>{% endif %}
+  </div>
+
+  <div class="row g-3 mb-4 text-center">
+    {% for label, n in [('Projects', projects|length), ('Certificates', docs|length), ('Achievements', achievements|length), ('Publications', publications|length), ('Skills', skills|length)] %}
+    <div class="col"><div class="card stat-card"><div class="card-body py-2"><div class="num">{{ n }}</div><div class="text-muted small">{{ label }}</div></div></div></div>{% endfor %}
+  </div>
+
+  {% if owner_user.bio %}<section class="mb-4"><h2 class="h4">About</h2><p>{{ owner_user.bio }}</p></section>{% endif %}
+  {% if skills %}<section class="mb-4"><h2 class="h4">Skills</h2>
+    {% for level in ['Advanced','Intermediate','Beginner'] %}{% set grp = skills|selectattr('level','equalto',level)|list %}{% if grp %}
+    <div class="mb-1"><span class="small text-muted me-1" style="display:inline-block;min-width:6.5rem">{{ level }}</span>{% for s in grp %}<span class="skill-chip">{{ s.name }}</span>{% endfor %}</div>{% endif %}{% endfor %}</section>{% endif %}
+
+  {% if projects %}<section class="mb-4"><h2 class="h4">Projects</h2><div class="row g-3">
+    {% for p in projects %}<div class="col-md-6"><div class="card h-100"><div class="card-body"><h3 class="h5">{{ p.name }}</h3><p>{{ p.description }}</p>
+      {% for t in p.technologies %}<span class="skill-chip">{{ t }}</span>{% endfor %}</div>
+      <div class="card-footer">{% if p.github_url %}<a href="{{ p.github_url }}" target="_blank" rel="noopener">GitHub</a>{% endif %} {% if p.demo_url %}<a class="ms-2" href="{{ p.demo_url }}" target="_blank" rel="noopener">Demo</a>{% endif %}</div></div></div>{% endfor %}
+  </div></section>{% endif %}
+
+  {% if docs %}<section class="mb-4"><div class="d-flex flex-wrap justify-content-between align-items-center mb-2"><h2 class="h4 mb-0">Certificates</h2>
+    {% if categories|length > 1 %}<select class="form-select form-select-sm w-auto" id="certFilter" aria-label="Filter certificates by category"><option value="">All categories</option>{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>{% endif %}</div><div class="list-group">
+    {% for d in docs %}<div class="list-group-item cert-item d-flex flex-wrap justify-content-between align-items-center gap-2" data-category="{{ d.category }}">
+      <div><strong>{{ d.title }}</strong><div class="small text-muted">{{ d.organization }} &middot; {{ d.category }} &middot; {{ d.issue_date }}</div></div>
+      <div class="d-flex gap-2 align-items-center">
+        {% if d.code %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('view_certificate', code=d.code) }}" target="_blank" rel="noopener">View Certificate</a>{% elif d.file_url %}<a class="btn btn-sm btn-outline-secondary" href="{{ d.file_url }}" target="_blank" rel="noopener">View Certificate</a>{% endif %}</div></div>{% endfor %}
+  </div></section>{% endif %}
+
+  {% if achievements %}<section class="mb-4"><h2 class="h4">Achievements</h2><ul class="list-group">
+    {% for a in achievements %}<li class="list-group-item"><strong>{{ a.title }}</strong> <span class="badge text-bg-secondary">{{ a.type }}</span>
+      <div class="small text-muted">{{ a.organization }} &middot; {{ a.date }}</div>{% if a.description %}<div>{{ a.description }}</div>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+
+  {% if publications %}<section class="mb-4"><h2 class="h4">Publications</h2><ul class="list-group">
+    {% for p in publications %}<li class="list-group-item"><strong>{{ p.title }}</strong> <span class="badge text-bg-secondary">{{ p.type }}</span>
+      <div class="small text-muted">{{ p.authors }} &middot; {{ p.venue }} &middot; {{ p.date }}</div>
+      {% if p.link %}<a href="{{ p.link }}" target="_blank" rel="noopener">DOI / link</a>{% endif %}</li>{% endfor %}</ul></section>{% endif %}
+
+  {% if not (skills or projects or docs or achievements or publications) %}<p class="text-muted">Nothing public has been added yet.</p>{% endif %}
+  {% if owner %}<p class="small text-muted">Only records marked "public" appear here. Private files are never shown.</p>{% endif %}
+</div>
+<div class="modal fade" id="portfolioQr" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-sm modal-dialog-centered"><div class="modal-content text-center">
+  <div class="modal-header"><h5 class="modal-title">Scan to open portfolio</h5><button class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+  <div class="modal-body"><img class="img-fluid" alt="Portfolio QR code" src="{{ url_for('portfolio_qr', username=owner_user.username) }}">
+  <div class="small text-muted mt-2 text-break">{{ portfolio_url }}</div></div></div></div></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/portfolio.js') }}"></script>{% endblock %}

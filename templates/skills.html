@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Skills - Portfolio Vault{% endblock %}
+{% block content %}
+<div class="container py-3" style="max-width:820px">
+  <h1 class="h3 mb-3">Skills</h1>
+  <form method="post" class="card card-body mb-4">{{ csrf_field() }}
+    <div class="row g-2">
+      <div class="col-md-6"><input class="form-control" name="name" list="common-skills" placeholder="e.g. Python, Flask, Machine Learning" maxlength="40" required>
+        <datalist id="common-skills">{% for s in ['Python','Flask','MongoDB','Java','C++','React','HTML','CSS','JavaScript','Machine Learning','Cloud Computing'] %}<option value="{{ s }}">{% endfor %}</datalist></div>
+      <div class="col-md-3"><select class="form-select" name="level">{% for l in levels %}<option {{ 'selected' if l == 'Intermediate' }}>{{ l }}</option>{% endfor %}</select></div>
+      <div class="col-md-3 d-grid"><button class="btn btn-teal">Add skill</button></div>
+    </div>
+  </form>
+  {% if not items %}<div class="alert alert-info">No skills yet. Add the technologies you can prove with certificates and projects.</div>{% endif %}
+  <div class="d-flex flex-wrap">
+  {% for s in items %}
+    <form method="post" action="{{ url_for('delete_skill', id=s._id) }}" class="skill-chip" data-confirm="Remove skill '{{ s.name }}'?">{{ csrf_field() }}
+      <strong>{{ s.name }}</strong><small>{{ s.level }}</small><button type="submit" class="border-0 bg-transparent p-0" aria-label="Remove {{ s.name }}">&times;</button></form>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}
